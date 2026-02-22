@@ -1,0 +1,205 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Manage Resources</title>
+    <link rel="stylesheet" type="text/css" href="{% static 'css/dashboard.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- HEADER -->
+    <h1>
+        <a href="{% url 'dashboard' %}" style="text-decoration:none; color:inherit;">
+            <i class="fas fa-cogs"></i>
+            Manage Campus Resources
+        </a>
+    </h1>
+
+    <!-- ================= BLOCK SECTION ================= -->
+    <h2><i class="fas fa-building"></i> Manage Blocks</h2>
+    <div class="table-container">
+
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="add_block">
+            <input type="text" name="name" placeholder="Block Name" required>
+            <button type="submit">Add Block</button>
+        </form>
+
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:20px;">
+            {% for block in blocks %}
+            <div class="stat-card">
+                <h4>{{ block.name }}</h4>
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="delete_block">
+                    <input type="hidden" name="id" value="{{ block.id }}">
+                    <button type="submit" class="status over-capacity">Delete</button>
+                </form>
+            </div>
+            {% empty %}
+            <p>No blocks available</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- ================= CLASSROOM SECTION ================= -->
+    <h2><i class="fas fa-door-open"></i> Manage Classrooms</h2>
+    <div class="table-container">
+
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="add_classroom">
+
+            <select name="block" required>
+                <option value="">Select Block</option>
+                {% for block in blocks %}
+                <option value="{{ block.id }}">{{ block.name }}</option>
+                {% endfor %}
+            </select>
+
+            <input type="text" name="room_number" placeholder="Room Number" required>
+            <input type="number" name="capacity" placeholder="Capacity" required>
+            <button type="submit">Add Classroom</button>
+        </form>
+
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:20px;">
+            {% for room in classrooms %}
+            <div class="stat-card">
+                <h4>{{ room }}</h4>
+                <p>Capacity: {{ room.capacity }}</p>
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="delete_classroom">
+                    <input type="hidden" name="id" value="{{ room.id }}">
+                    <button type="submit" class="status over-capacity">Delete</button>
+                </form>
+            </div>
+            {% empty %}
+            <p>No classrooms available</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- ================= FACULTY SECTION ================= -->
+    <h2><i class="fas fa-user-tie"></i> Manage Faculty</h2>
+    <div class="table-container">
+
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="add_faculty">
+            <input type="text" name="name" placeholder="Faculty Name" required>
+            <input type="text" name="department" placeholder="Department" required>
+            <button type="submit">Add Faculty</button>
+        </form>
+
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:20px;">
+            {% for f in faculty %}
+            <div class="stat-card">
+                <h4>{{ f.name }}</h4>
+                <p>{{ f.department }}</p>
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="delete_faculty">
+                    <input type="hidden" name="id" value="{{ f.id }}">
+                    <button type="submit" class="status over-capacity">Delete</button>
+                </form>
+            </div>
+            {% empty %}
+            <p>No faculty available</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- ================= COURSE SECTION ================= -->
+    <h2><i class="fas fa-book"></i> Manage Courses</h2>
+    <div class="table-container">
+
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="add_course">
+
+            <input type="text" name="name" placeholder="Course Name" required>
+
+            <select name="faculty">
+                <option value="">Select Faculty</option>
+                {% for f in faculty %}
+                <option value="{{ f.id }}">{{ f.name }}</option>
+                {% endfor %}
+            </select>
+
+            <select name="classroom">
+                <option value="">Select Classroom</option>
+                {% for room in classrooms %}
+                <option value="{{ room.id }}">{{ room }}</option>
+                {% endfor %}
+            </select>
+
+            <input type="number" name="credits" placeholder="Credits" required>
+            <button type="submit">Add Course</button>
+        </form>
+
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:20px;">
+            {% for c in courses %}
+            <div class="stat-card">
+                <h4>{{ c.name }}</h4>
+                <p>Credits: {{ c.credits }}</p>
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="delete_course">
+                    <input type="hidden" name="id" value="{{ c.id }}">
+                    <button type="submit" class="status over-capacity">Delete</button>
+                </form>
+            </div>
+            {% empty %}
+            <p>No courses available</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- ================= STUDENT SECTION ================= -->
+    <h2><i class="fas fa-user-graduate"></i> Manage Students</h2>
+    <div class="table-container">
+
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="add_student">
+
+            <input type="text" name="name" placeholder="Student Name" required>
+            <input type="text" name="roll_number" placeholder="Roll Number" required>
+
+            <select name="courses" multiple>
+                {% for c in courses %}
+                <option value="{{ c.id }}">{{ c.name }}</option>
+                {% endfor %}
+            </select>
+
+            <button type="submit">Add Student</button>
+        </form>
+
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:20px;">
+            {% for s in students %}
+            <div class="stat-card">
+                <h4>{{ s.name }}</h4>
+                <p>{{ s.roll_number }}</p>
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="delete_student">
+                    <input type="hidden" name="id" value="{{ s.id }}">
+                    <button type="submit" class="status over-capacity">Delete</button>
+                </form>
+            </div>
+            {% empty %}
+            <p>No students available</p>
+            {% endfor %}
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>
